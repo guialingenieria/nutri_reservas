@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reserva tu consulta · Diario de un Tomate</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --red-mid: #e74c3c;
+    --dark: #1a1a1a;
+    --gray: #6b6b6b;
+    --gray-light: #f5f4f2;
+    --border: #e8e6e1;
+    --white: #ffffff;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: #faf9f7;
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 0 0 3rem;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header img { height: 44px; object-fit: contain; }
+  .header-text h1 { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--dark); line-height: 1.2; }
+  .header-text p { font-size: 12px; color: var(--gray); margin-top: 1px; }
+
+  /* PROGRESS */
+  .progress-wrap { background: var(--white); padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border); }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--red); border-radius: 2px; transition: width 0.4s ease; }
+  .progress-label { font-size: 11px; color: var(--gray); margin-top: 6px; letter-spacing: 0.03em; }
+
+  /* WRAP */
+  .wrap { max-width: 480px; margin: 0 auto; padding: 1.5rem 1.25rem 0; }
+
+  /* PAGE TITLE */
+  .page-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--dark); margin-bottom: 0.25rem; }
+  .page-sub { font-size: 14px; color: var(--gray); margin-bottom: 1.5rem; }
+
+  /* CARDS TIPO */
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .type-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    cursor: pointer;
+    background: var(--white);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: left;
+  }
+  .type-card:hover { border-color: #e0b0ac; }
+  .type-card.selected { border-color: var(--red); background: var(--red-light); box-shadow: 0 0 0 1px var(--red); }
+  .type-card .tc-label { font-size: 11px; font-weight: 500; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .type-card .tc-name { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--dark); margin-bottom: 4px; }
+  .type-card .tc-dur { font-size: 12px; color: var(--gray); margin-bottom: 8px; }
+  .type-card .tc-price { font-size: 22px; font-weight: 500; color: var(--red); }
+  .type-card .tc-price span { font-size: 13px; color: var(--gray); }
+
+  /* MODAL */
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .modal-btn {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    color: var(--dark);
+    background: var(--white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.15s;
+  }
+  .modal-btn:hover { border-color: #e0b0ac; }
+  .modal-btn.selected { border-color: var(--red); color: var(--red); background: var(--red-light); box-shadow: 0 0 0 1px var(--red); }
+  .modal-icon { font-size: 18px; }
+
+  /* CALENDARIO */
+  .cal-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .cal-nav { width: 32px; height: 32px; border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; background: none; color: var(--dark); transition: background 0.1s; }
+  .cal-nav:hover { background: var(--gray-light); }
+  .cal-month { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+  .cal-dow { font-size: 11px; color: var(--gray); padding: 4px 0; font-weight: 500; }
+  .cal-day { font-size: 13px; padding: 7px 0; border-radius: var(--radius-sm); color: var(--dark); cursor: default; }
+  .cal-day.avail { color: var(--red); font-weight: 500; cursor: pointer; background: var(--red-light); }
+  .cal-day.avail:hover { background: #f5c6c2; }
+  .cal-day.sel { background: var(--red); color: var(--white); font-weight: 500; }
+  .cal-day.muted { color: #ccc; }
+
+  /* SLOTS */
+  .slots-label { font-size: 13px; font-weight: 500; color: var(--dark); margin-bottom: 0.5rem; }
+  .slots { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+  .slot { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13px; font-weight: 500; color: var(--dark); cursor: pointer; background: var(--white); transition: border-color 0.15s; }
+  .slot:hover { border-color: #e0b0ac; }
+  .slot.sel { background: var(--red); color: var(--white); border-color: var(--red); }
+  .slot.busy { background: var(--gray-light); color: #bbb; cursor: default; text-decoration: line-through; border-color: var(--border); }
+
+  /* FIELDS */
+  .field { margin-bottom: 1rem; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--gray); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    font-size: 15px;
+    font-family: var(--font-body);
+    color: var(--dark);
+    background: var(--white);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--red); }
+  .field input::placeholder { color: #bbb; }
+
+  /* RESUMEN */
+  .resumen {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .resumen-head { background: var(--red); color: var(--white); padding: 0.9rem 1.1rem; }
+  .resumen-head h3 { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+  .resumen-body { padding: 1rem 1.1rem; }
+  .res-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+  .res-row:last-child { border-bottom: none; }
+  .res-row .label { color: var(--gray); }
+  .res-row .val { font-weight: 500; color: var(--dark); }
+  .res-row.highlight .val { color: var(--red); font-size: 17px; }
+
+  /* PAGO */
+  .pago-box {
+    background: var(--red-light);
+    border: 1.5px solid #f5c6c2;
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+  .pago-box h4 { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--red); margin-bottom: 0.6rem; }
+  .pago-dato { font-size: 13px; color: var(--dark); margin-bottom: 4px; }
+  .pago-dato strong { font-weight: 500; }
+  .pago-nota { font-size: 12px; color: var(--gray); margin-top: 0.6rem; line-height: 1.5; }
+
+  /* BTN */
+  .btn {
+    width: 100%;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .btn:hover { background: #a93226; }
+  .btn:active { transform: scale(0.99); }
+
+  .btn-back {
+    width: 100%;
+    background: none;
+    color: var(--gray);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    font-size: 14px;
+    font-family: var(--font-body);
+    cursor: pointer;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.15s;
+  }
+  .btn-back:hover { border-color: var(--gray); color: var(--dark); }
+
+  /* SUCCESS */
+  .success-wrap { text-align: center; padding: 2rem 1.25rem; }
+  .success-icon { width: 64px; height: 64px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 1rem; }
+  .success-title { font-family: var(--font-display); font-size: 24px; font-weight: 600; margin-bottom: 0.5rem; }
+  .success-sub { font-size: 14px; color: var(--gray); line-height: 1.6; max-width: 300px; margin: 0 auto 1.5rem; }
+  .success-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: left; }
+  .success-card .sc-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .success-card .sc-row:last-child { border-bottom: none; }
+  .success-card .sc-row .k { color: var(--gray); }
+  .success-card .sc-row .v { font-weight: 500; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* LEYENDA CAL */
+  .cal-legend { display: flex; gap: 12px; margin-bottom: 0.75rem; font-size: 11px; color: var(--gray); align-items: center; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <img src="https://guialingenieria.github.io/Formulario_web_reformas/logo.png" alt="Logo" onerror="this.style.display='none';document.getElementById('emoji-logo').style.display='flex'">
+  <div id="emoji-logo" style="display:none;width:44px;height:44px;background:#fdecea;border-radius:50%;align-items:center;justify-content:center;font-size:26px;">🍅</div>
+  <div class="header-text">
+    <h1>Diario de un Tomate</h1>
+    <p>Consulta de nutrición · Miguel Ángel Iglesias</p>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:25%"></div></div>
+  <p class="progress-label" id="prog-label">Paso 1 de 4 — Tipo de consulta</p>
+</div>
+
+<div class="wrap">
+
+  <!-- PASO 1 -->
+  <div class="page active" id="s1">
+    <p class="page-title">¿Qué consulta necesitas?</p>
+    <p class="page-sub">Elige el tipo y cómo quieres que sea la cita.</p>
+
+    <div class="type-grid">
+      <div class="type-card selected" id="tc-primera" onclick="selType('primera',60)">
+        <div class="tc-label">Primera vez</div>
+        <div class="tc-name">Consulta inicial</div>
+        <div class="tc-dur">30 minutos</div>
+        <div class="tc-price">60 <span>€</span></div>
+      </div>
+      <div class="type-card" id="tc-seguimiento" onclick="selType('seguimiento',30)">
+        <div class="tc-label">Ya soy paciente</div>
+        <div class="tc-name">Seguimiento</div>
+        <div class="tc-dur">30 minutos</div>
+        <div class="tc-price">30 <span>€</span></div>
+      </div>
+    </div>
+
+    <p class="page-sub" style="margin-bottom:0.75rem;">¿Presencial u online?</p>
+    <div class="modal-grid">
+      <button class="modal-btn selected" id="mb-presencial" onclick="selModal('presencial')"><span class="modal-icon">🏥</span> Presencial</button>
+      <button class="modal-btn" id="mb-online" onclick="selModal('online')"><span class="modal-icon">💻</span> Online</button>
+    </div>
+
+    <button class="btn" onclick="goTo(2)">Elegir fecha →</button>
+  </div>
+
+  <!-- PASO 2 -->
+  <div class="page" id="s2">
+    <p class="page-title">Elige fecha y hora</p>
+    <p class="page-sub">Los huecos en rojo están disponibles.</p>
+
+    <div class="cal-legend">
+      <div class="leg-dot" style="background:var(--red-light);border:1px solid #f5c6c2;"></div><span>Disponible</span>
+      <div class="leg-dot" style="background:var(--red);"></div><span>Seleccionado</span>
+      <div class="leg-dot" style="background:var(--gray-light);"></div><span>Ocupado</span>
+    </div>
+
+    <div class="cal-card">
+      <div class="cal-header">
+        <button class="cal-nav">‹</button>
+        <span class="cal-month">Mayo 2026</span>
+        <button class="cal-nav">›</button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-dow">L</div><div class="cal-dow">M</div><div class="cal-dow">X</div><div class="cal-dow">J</div><div class="cal-dow">V</div><div class="cal-dow">S</div><div class="cal-dow">D</div>
+        <div class="cal-day muted"></div><div class="cal-day muted"></div><div class="cal-day muted"></div><div class="cal-day muted">1</div><div class="cal-day muted">2</div><div class="cal-day muted">3</div><div class="cal-day muted">4</div>
+        <div class="cal-day muted">5</div><div class="cal-day muted">6</div><div class="cal-day avail" onclick="selDay(this,'7')">7</div><div class="cal-day muted">8</div><div class="cal-day avail" onclick="selDay(this,'9')">9</div><div class="cal-day muted">10</div><div class="cal-day muted">11</div>
+        <div class="cal-day avail" onclick="selDay(this,'12')">12</div><div class="cal-day muted">13</div><div class="cal-day avail" onclick="selDay(this,'14')">14</div><div class="cal-day muted">15</div><div class="cal-day avail" onclick="selDay(this,'16')">16</div><div class="cal-day muted">17</div><div class="cal-day muted">18</div>
+        <div class="cal-day avail sel" onclick="selDay(this,'19')">19</div><div class="cal-day muted">20</div><div class="cal-day avail" onclick="selDay(this,'21')">21</div><div class="cal-day muted">22</div><div class="cal-day avail" onclick="selDay(this,'23')">23</div><div class="cal-day muted">24</div><div class="cal-day muted">25</div>
+        <div class="cal-day avail" onclick="selDay(this,'26')">26</div><div class="cal-day muted">27</div><div class="cal-day avail" onclick="selDay(this,'28')">28</div><div class="cal-day muted">29</div><div class="cal-day avail" onclick="selDay(this,'30')">30</div><div class="cal-day muted">31</div>
+      </div>
+    </div>
+
+    <p class="slots-label">Horas disponibles — <span id="day-label">19 de mayo</span></p>
+    <div class="slots">
+      <div class="slot" onclick="selSlot(this,'9:00')">9:00</div>
+      <div class="slot" onclick="selSlot(this,'9:30')">9:30</div>
+      <div class="slot busy">10:00</div>
+      <div class="slot sel" onclick="selSlot(this,'10:30')">10:30</div>
+      <div class="slot" onclick="selSlot(this,'11:00')">11:00</div>
+      <div class="slot busy">11:30</div>
+      <div class="slot" onclick="selSlot(this,'12:00')">12:00</div>
+      <div class="slot" onclick="selSlot(this,'17:00')">17:00</div>
+      <div class="slot" onclick="selSlot(this,'17:30')">17:30</div>
+      <div class="slot" onclick="selSlot(this,'18:00')">18:00</div>
+    </div>
+
+    <button class="btn" onclick="goTo(3)">Continuar →</button>
+    <button class="btn-back" onclick="goTo(1)">← Volver</button>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="page" id="s3">
+    <p class="page-title">Tus datos</p>
+    <p class="page-sub">Los usaremos para enviarte la confirmación.</p>
+    <div class="field"><label>Nombre completo</label><input type="text" id="f-nombre" placeholder="Ana García López"></div>
+    <div class="field"><label>Teléfono</label><input type="tel" id="f-tel" placeholder="612 345 678"></div>
+    <div class="field"><label>Email</label><input type="email" id="f-email" placeholder="ana@email.com"></div>
+    <button class="btn" onclick="goTo(4)">Ver resumen →</button>
+    <button class="btn-back" onclick="goTo(2)">← Volver</button>
+  </div>
+
+  <!-- PASO 4 -->
+  <div class="page" id="s4">
+    <p class="page-title">Resumen y pago</p>
+    <p class="page-sub">Revisa los datos y realiza el pago de la señal.</p>
+
+    <div class="resumen">
+      <div class="resumen-head"><h3>Tu reserva</h3></div>
+      <div class="resumen-body">
+        <div class="res-row"><span class="label">Consulta</span><span class="val" id="r-tipo">Consulta inicial</span></div>
+        <div class="res-row"><span class="label">Modalidad</span><span class="val" id="r-modal">Presencial</span></div>
+        <div class="res-row"><span class="label">Fecha y hora</span><span class="val" id="r-fecha">19 mayo · 10:30</span></div>
+        <div class="res-row"><span class="label">Precio total</span><span class="val" id="r-total">60 €</span></div>
+        <div class="res-row highlight"><span class="label">Señal a pagar (50%)</span><span class="val" id="r-senal">30 €</span></div>
+      </div>
+    </div>
+
+    <div class="pago-box">
+      <h4>¿Cómo pagar la señal?</h4>
+      <p class="pago-dato">Bizum al <strong>6XX XXX XXX</strong></p>
+      <p class="pago-dato">Concepto: <strong id="r-concepto">Tu nombre · 19 mayo</strong></p>
+      <p class="pago-nota">Envía el justificante por WhatsApp al mismo número. Tu cita quedará confirmada en menos de 24 horas. El resto del pago se realiza el día de la consulta.</p>
+    </div>
+
+    <button class="btn" onclick="confirmar()">Enviar reserva</button>
+    <button class="btn-back" onclick="goTo(3)">← Volver</button>
+  </div>
+
+  <!-- ÉXITO -->
+  <div class="page" id="s5">
+    <div class="success-wrap">
+      <div class="success-icon">✓</div>
+      <p class="success-title">¡Reserva enviada!</p>
+      <p class="success-sub">Realiza el pago de la señal por Bizum y envía el justificante por WhatsApp. Recibirás confirmación por email en menos de 24h.</p>
+      <div class="success-card">
+        <div class="sc-row"><span class="k">Consulta</span><span class="v" id="sc-tipo">—</span></div>
+        <div class="sc-row"><span class="k">Fecha</span><span class="v" id="sc-fecha">—</span></div>
+        <div class="sc-row"><span class="k">Señal</span><span class="v" id="sc-senal" style="color:var(--red)">—</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var state = { tipo: 'primera', precio: 60, modal: 'Presencial', dia: '19', slot: '10:30' };
+  var progLabels = ['','Tipo de consulta','Fecha y hora','Tus datos','Resumen y pago'];
+
+  function goTo(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('s'+n).classList.add('active');
+    var pct = [0,25,50,75,100];
+    document.getElementById('prog').style.width = pct[n]+'%';
+    if(n<=4) document.getElementById('prog-label').textContent = 'Paso '+n+' de 4 — '+progLabels[n];
+    else document.getElementById('prog-label').textContent = '¡Listo!';
+    window.scrollTo(0,0);
+    if(n===4) updateResumen();
+  }
+
+  function selType(t, p) {
+    state.tipo = t; state.precio = p;
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('tc-'+t).classList.add('selected');
+  }
+
+  function selModal(m) {
+    state.modal = m === 'presencial' ? 'Presencial' : 'Online';
+    document.querySelectorAll('.modal-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('mb-'+m).classList.add('selected');
+  }
+
+  function selDay(el, d) {
+    state.dia = d;
+    document.querySelectorAll('.cal-day').forEach(c => { if(c.classList.contains('avail')) c.classList.remove('sel'); });
+    el.classList.add('sel');
+    document.getElementById('day-label').textContent = d + ' de mayo';
+  }
+
+  function selSlot(el, s) {
+    state.slot = s;
+    document.querySelectorAll('.slot').forEach(sl => sl.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+
+  function updateResumen() {
+    var nombre = document.getElementById('f-nombre').value || 'Tu nombre';
+    var tipoLabel = state.tipo === 'primera' ? 'Consulta inicial' : 'Seguimiento';
+    document.getElementById('r-tipo').textContent = tipoLabel;
+    document.getElementById('r-modal').textContent = state.modal;
+    document.getElementById('r-fecha').textContent = state.dia + ' mayo · ' + state.slot;
+    document.getElementById('r-total').textContent = state.precio + ' €';
+    document.getElementById('r-senal').textContent = (state.precio/2) + ' €';
+    document.getElementById('r-concepto').textContent = nombre + ' · ' + state.dia + ' mayo';
+  }
+
+  function confirmar() {
+    var tipoLabel = state.tipo === 'primera' ? 'Consulta inicial' : 'Seguimiento';
+    document.getElementById('sc-tipo').textContent = tipoLabel + ' · ' + state.modal;
+    document.getElementById('sc-fecha').textContent = state.dia + ' mayo 2026 · ' + state.slot;
+    document.getElementById('sc-senal').textContent = (state.precio/2) + ' €';
+    goTo(5);
+  }
+</script>
+</body>
+</html>
